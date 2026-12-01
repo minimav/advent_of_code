@@ -1,0 +1,15 @@
+[package]
+name = "advent_of_code_2026"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+itertools = "0.14.0"
+microlp = "0.2.11"
+nalgebra = "0.32"
+
+[dev-dependencies]
+rstest = "0.15.0"
+
+[[example]]
+name = "puzzle_1"
