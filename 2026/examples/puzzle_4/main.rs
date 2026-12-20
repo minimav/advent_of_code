@@ -1,8 +1,21 @@
 use std::time::Instant;
 use std::collections::HashMap;
 
+
 fn min_num_instructions(barcode: &str) -> usize {
-    let counts = barcode.chars().fold(HashMap::new(), |mut acc, c| {
+    let ALPHABET: HashMap<char, usize> = HashMap::from([
+        ('r', 0),
+        ('o', 1),
+        ('y', 2),
+        ('g', 3),
+        ('b', 4),
+        ('v', 5),
+        ('?', 6),
+    ]);
+    let store = barcode.chars().map(|c| ALPHABET.get(&c).unwrap()).collect::<Vec<&usize>>();
+    let question_mark = ALPHABET.get(&'?').unwrap();
+    
+    let counts = store.clone().into_iter().fold(HashMap::new(), |mut acc, c| {
         *acc.entry(c).or_insert(0) += 1;
         acc
     });
@@ -11,7 +24,7 @@ fn min_num_instructions(barcode: &str) -> usize {
     // * two characters, one of which is ?, e.g. "??b?????" or "??b?????b"
     if counts.len() == 1 {
         return 1;
-    } else if counts.len() == 2 && counts.contains_key(&'?') {
+    } else if counts.len() == 2 && counts.contains_key(question_mark) {
         return 1;
     }
     
@@ -19,12 +32,12 @@ fn min_num_instructions(barcode: &str) -> usize {
     while min_instructions <= barcode.len() {
         let mut valid = true;
         for i in 0..min_instructions {
-            let c = barcode.chars().nth(i).unwrap();
-            let mut steps = (i..barcode.len()).step_by(min_instructions).map(|j| barcode.chars().nth(j).unwrap());
+            let c = *store[i];
+            let mut steps = (i..barcode.len()).step_by(min_instructions).map(|j| store[j]).collect::<Vec<&usize>>();
             
-            if c == '?' {
+            if c == *question_mark {
                 // Count non-? characters on the steps
-                let step_counts = steps.filter(|&j| j != '?').fold(HashMap::new(), |mut acc, j| {
+                let step_counts = steps.into_iter().filter(|&j| j != question_mark).fold(HashMap::new(), |mut acc, j| {
                     *acc.entry(j).or_insert(0) += 1;
                     acc
                 });
@@ -37,7 +50,7 @@ fn min_num_instructions(barcode: &str) -> usize {
             } else {
                 // If this were to be valid, all steps must be the same
                 // character or ?
-                if steps.any(|step| step != c && step != '?') {
+                if steps.into_iter().any(|step| *step != c && step != question_mark) {
                     valid = false;
                     break;
                 }
