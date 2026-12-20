@@ -56,22 +56,21 @@ fn part_2(contents: &str) -> usize {
         // square would get counted by another top(-left) corner
         for row_size in 1..(num_rows - row) {
             for col_size in 0..(num_cols - col) {
-                // As we're considering top(-left) corners only, we only need to
-                // check going left off the grid here, not off the top. Right
-                // and bottom are handled by the check later.
-                if col < row_size {
+                // Fail early on bounds checks
+                if col < row_size || row + row_size + col_size >= num_rows || col + col_size >= num_cols {
                     continue;
                 }
-                let checks = [
-                    (row + row_size, col + col_size),
-                    (row + row_size + col_size, col + col_size - row_size),
-                    (row + col_size, col - row_size)
-                ];
-                if checks.iter().all(
-                    |(r, c)| *r < num_rows && *c < num_cols && store[*r * num_cols + *c] == 1
-                ) {
-                    answer += 1;
+                // Checking corners individually is quicker than .all() approach
+                if store[(row + row_size) * num_cols + col + col_size] == 0 {
+                    continue;
                 }
+                if store[(row + col_size) * num_cols + col - row_size] == 0 {
+                    continue;
+                }
+                if store[(row + row_size + col_size) * num_cols + col + col_size - row_size] == 0 {
+                    continue;
+                }
+                answer += 1;
             }
         }
     }    
@@ -185,7 +184,7 @@ mod tests {
 .##.#"), 5);
     }
 
-    /*#[test]
+    #[test]
     fn test_part_2_example_6() {
         assert_eq!(part_2("#######
 #######
@@ -195,7 +194,6 @@ mod tests {
 #######
 #######"), 196);
     }
-*/
 
 }
 
