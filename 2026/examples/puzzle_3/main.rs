@@ -1,5 +1,4 @@
 use std::time::Instant;
-use std::collections::HashMap;
 
 fn part_1(contents: &str) -> usize {
     let lines = contents.lines();
